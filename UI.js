@@ -1,5 +1,15 @@
 function UI() {}
 
+/** Escape text for safe HTML insertion. @param {string} value */
+UI.escapeHTML = function(value) {
+	return String(value == null ? "" : value)
+		.replace(/&/g, "&amp;")
+		.replace(/</g, "&lt;")
+		.replace(/>/g, "&gt;")
+		.replace(/\"/g, "&quot;")
+		.replace(/'/g, "&#39;");
+};
+
 /** @param {{label: string, onToggle: (checked: boolean) => void}[]} items  */
 UI.toggleList = function(items) {
 
@@ -13,6 +23,7 @@ UI.toggleList = function(items) {
 		checkbox.ontoggle = () => item.onToggle(checkbox.checked);
 		listItem.appendChild(label);
 		label.appendChild(checkbox);
+		list.appendChild(listItem);
 	});
 
 	return list;
@@ -29,7 +40,7 @@ UI.section = function(title, content) {
 	section.appendChild(header);
 	section.appendChild(content);
 	return section;
-}
+};
 
 /** @param {{title: string, content: HTMLElement}[]} sections */
 UI.sections = function(sections) {
@@ -39,6 +50,63 @@ UI.sections = function(sections) {
 	});
 	return article;
 };
+
+/**
+ * Markup builders used by the build script to bake static UI into HTML.
+ * Keep these in sync with the runtime behavior that enhances them.
+ */
+UI.html = {
+	/** Start button + clock for the desktop dock. */
+	dockControls: function() {
+		return '<button id="start-button">Start</button>\n\t\t\t\t\t\t' +
+			'<time id="clock" is="odometer-time"></time>';
+	},
+	/** Settings button for the app list. */
+	settingsButton: function() {
+		return '<button type="button" id="settings-button">Settings</button>';
+	}
+};
+
+/**
+ * Ensure dock controls exist (baked HTML may already provide them) and return them.
+ * @param {HTMLElement | null} container
+ */
+UI.mountDockControls = function(container) {
+	if (!container) return { startButton: null, clock: null };
+	var startButton = container.querySelector("#start-button");
+	if (!startButton) {
+		startButton = document.createElement("button");
+		startButton.id = "start-button";
+		startButton.textContent = "Start";
+		container.appendChild(startButton);
+	}
+	var clock = container.querySelector("#clock");
+	if (!clock) {
+		clock = document.createElement("time", { is: "odometer-time" });
+		clock.id = "clock";
+		container.appendChild(clock);
+	}
+	return { startButton: /** @type {HTMLButtonElement} */ (startButton), clock: /** @type {HTMLElement} */ (clock) };
+};
+
+/**
+ * Ensure the settings button exists (baked HTML may already provide it).
+ * @param {HTMLElement | null} container
+ */
+UI.mountSettingsButton = function(container) {
+	if (!container) return null;
+	var button = container.querySelector("#settings-button");
+	if (!button) {
+		button = document.createElement("button");
+		button.type = "button";
+		button.id = "settings-button";
+		button.textContent = "Settings";
+		container.appendChild(button);
+	}
+	return /** @type {HTMLButtonElement} */ (button);
+};
+
+if (typeof module !== "undefined" && module.exports) module.exports = UI;
 
 
 
