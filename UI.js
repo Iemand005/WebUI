@@ -217,7 +217,7 @@ TabScroller.prototype.addTab = function(content, title, onActivate) {
 
 TabScroller.prototype.restoreFromHash = function() {
 	var hash = window.location.hash.slice(1);
-	var index = this.tabs.findIndex(tab => tab.content.id === hash);
+	var index = this.tabs.findIndex(function(tab) {return tab.content.id === hash;});
 	if (index >= 0) {
 		this.activateTab(index, false, false);
 		this.element.scrollLeft = index * this.element.clientWidth;
