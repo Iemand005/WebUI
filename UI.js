@@ -20,7 +20,7 @@ UI.toggleList = function(items) {
 		var checkbox = document.createElement("input");
 		checkbox.type = "checkbox";
 		label.textContent = item.label;
-		checkbox.ontoggle = () => item.onToggle(checkbox.checked);
+		checkbox.ontoggle = function() {return item.onToggle(checkbox.checked);};
 		listItem.appendChild(label);
 		label.appendChild(checkbox);
 		list.appendChild(listItem);
@@ -199,14 +199,15 @@ TabScroller.prototype.addTab = function(content, title, onActivate) {
 	tab.onActivate = onActivate || null;
 	if (this.buttonHeader) tab.content.setAttribute("aria-labelledby", "tab-button-" + index);
 	this.tabs.push(tab);
-	
+
 	this.element.appendChild(tab.content);
-	
+
 	if (this.buttonHeader) {
 		var button = tab.createButton(true);
 		button.id = "tab-button-" + index;
 		button.setAttribute("aria-controls", tab.content.id);
-		button.addEventListener("click", () => this.activateTab(index, true));
+		var self = this;
+		button.addEventListener("click", function() {return self.activateTab(index, true); }, false);
 		this.buttonHeader.appendChild(button);
 		if (title) tab.setTitle(title);
 	}
