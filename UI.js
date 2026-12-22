@@ -251,7 +251,7 @@ TabScroller.prototype.activateTab = function(index, scrollToTab, updateHash) {
 		item.button.tabIndex = active ? 0 : -1;
 	});
 
-	if (this.hashSyncEnabled && updateHash !== false && window.location.hash !== `#${tab.content.id}`) {
+	if (this.hashSyncEnabled && updateHash !== false && window.location.hash !== "#" + tab.content.id) {
 		var url = new URL(window.location.href);
 		url.hash = tab.content.id;
 		window.history.replaceState(window.history.state, "", url);
